@@ -15,9 +15,10 @@ export function imageTensor(rgba) {
   return new ort.Tensor('float32', pixels, [1, 3, size, size]);
 }
 
-export async function initializeRecognition(weights, prompts) {
+export async function initializeRecognition(weights, prompts, wasmBinary) {
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = new URL('./', import.meta.url).href;
+  if (wasmBinary) ort.env.wasm.wasmBinary = wasmBinary;
   const session = await ort.InferenceSession.create(weights, { executionProviders: ['wasm'] });
   const dimensions = [prompts.tags.length, prompts.length];
   const textInputs = {
